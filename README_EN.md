@@ -157,6 +157,19 @@ playing a recorded Action (it can raise a dialog that no script can dismiss).
 `photoshop_status` lists them for you.
 
 
+## Getting a SenseNova API key
+
+`photoshop_generate`, `photoshop_prompt` and `photoshop_relayer` need a SenseNova (商汤日日新) API key; every other tool runs locally and needs none.
+
+1. **Recommended entry (Xiaohuanxiong campaign link — registration comes with quota): <https://xiaohuanxiong.com/events/refer?code=6491838e92784d8cb2d332ef06b7a9ce>**; or go directly to <https://platform.sensenova.cn>. Sign up and verify your phone number.
+2. Console → **API Keys** → Create. You get a key starting with `sk-`; copy it (shown once).
+3. Put it where the plugin reads it — the DSH plugin has no panel: add `SENSENOVA_API_KEY: sk-...` to `~/.dsh/.credentials.yaml`, set the `SENSENOVA_API_KEY` environment variable, or pass `api_key` on a single call.
+4. Check: `photoshop_status` shows `api key: found` (no quota is spent); to test real connectivity run `photoshop_prompt` (a cheap text call).
+
+**Cost and quota**: during the current public beta SenseNova is free — a shared credit pool of 120,000 credits per 5 hours (1,200,000 per week); in our test this plugin spent about 5,000 credits for 10 images (varies with model, resolution and workflow). The old U1.5 Lite “1500 requests per 5 hours” is no longer the current rule. `watermark=false` gives unwatermarked images (beta perk, may be charged later). Check the console for the current terms; see [docs/get-api-key.md](docs/get-api-key.md).
+
+> No API key lives in this repository, and keys are not accepted in issues, screenshots or code. Your key stays local in `~/.dsh/.credentials.yaml` or your environment.
+
 ## The ten tools
 
 ### `photoshop_status`

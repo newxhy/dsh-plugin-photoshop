@@ -147,6 +147,19 @@ dsh plugin --profile web remove dsh-plugin-photoshop
 **已知限制**（都是实测结论，不是推测）：整个「修边」菜单、Neural Filters、生成式填充、Camera Raw 滤镜、在低版本上缺失的命令，以及"播放录制动作"（会弹出无法从脚本端关闭的对话框）。`photoshop_status` 会把这些直接列出来。
 
 
+## 申请日日新 API Key
+
+`photoshop_generate` / `photoshop_prompt` / `photoshop_relayer` 需要一枚商汤日日新（SenseNova）API Key；其余工具不需要。
+
+1. **推荐入口（小浣熊活动链接，注册有配额）：<https://xiaohuanxiong.com/events/refer?code=6491838e92784d8cb2d332ef06b7a9ce>**；也可以直接打开 <https://platform.sensenova.cn>。注册并完成手机号验证。
+2. 进入 **控制台 → API Keys**，点「创建」，得到一枚 `sk-` 开头的密钥；复制保存（仅显示一次）。
+3. 填进本插件（DSH 版没有面板，三种方式任选）：写进 `~/.dsh/.credentials.yaml` 的 `SENSENOVA_API_KEY: sk-...`，或设同名环境变量 `SENSENOVA_API_KEY`，或在单次调用传 `api_key`。
+4. 验证：`photoshop_status` 显示 `api key: found` 即已读到（不消耗额度）；想测真实连通可跑一次 `photoshop_prompt`（一次便宜的文本调用）。
+
+**费用与配额**：当前商汤公测期免费——通用积分池 5 小时可用 120,000 积分（周限额 1,200,000）；本插件实测做 10 张图约用 5,000 积分（会随模型、分辨率、工作流浮动）。早期 U1.5 Lite 的「每 5 小时 1500 次请求」已不是现行口径。`watermark=false` 可出无水印图（公测权益，后续可能收费）。以控制台当前公示为准。详见 [docs/get-api-key.md](docs/get-api-key.md)。
+
+> 仓库里不含任何 API Key，也不接受把 Key 提交到 issue、截图或代码里。Key 只存在你本机的 `~/.dsh/.credentials.yaml` 或环境变量里。
+
 ## 十个工具
 
 ### `photoshop_status`
