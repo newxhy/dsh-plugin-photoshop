@@ -13,7 +13,7 @@
 
 | | |
 | --- | --- |
-| **它是什么** | 一个常驻的 DSH 插件，给 AI 装上 7 个工具，用来驱动**你本机的** Adobe Photoshop |
+| **它是什么** | 一个常驻的 DSH 插件，给 AI 装上 9 个工具，用来驱动**你本机的** Adobe Photoshop |
 | **装完会怎样** | 你可以说「把这批图抠出人物」「把每个图层导出成单独文件」，AI 直接在 Photoshop 里做完，不是给你一段代码 |
 | **和别的方案比** | 用的是 Photoshop 自己的「选择主体」——在人物、产品、插画上明显强于开源抠图模型 |
 | **代价** | 需要 Windows + 本机装好的 Photoshop。不联网，不上传，零第三方依赖 |
@@ -133,7 +133,7 @@ dsh plugin --profile web remove dsh-plugin-photoshop
 
 **它不会做什么**
 
-- **不联网。** 没有遥测、不需要账号、不上传任何数据——所有处理都在本机 Photoshop 里完成
+- **基础功能不联网。** 抠图、批处理、图层操作全部在本机 Photoshop 里完成；只有 `photoshop_generate` / `photoshop_prompt` 会连 `token.sensenova.cn`（用你自己的 Key，见下）
 - **不改你的输入文件。** 每个文档都以「不保存」关闭，输出只写到你指定的目录
 - **不关闭你自己打开的文档。** 它只关闭自己打开的那些
 - **不改你的 Photoshop 偏好。** 脚本执行期间临时抑制弹窗（弹窗会卡死自动化），结束后立即恢复原值
@@ -147,7 +147,7 @@ dsh plugin --profile web remove dsh-plugin-photoshop
 **已知限制**（都是实测结论，不是推测）：整个「修边」菜单、Neural Filters、生成式填充、Camera Raw 滤镜、在低版本上缺失的命令，以及"播放录制动作"（会弹出无法从脚本端关闭的对话框）。`photoshop_status` 会把这些直接列出来。
 
 
-## 七个工具
+## 九个工具
 
 ### `photoshop_status`
 
@@ -255,6 +255,27 @@ dsh plugin --profile web remove dsh-plugin-photoshop
 ### `photoshop_reference`
 
 按需返回操作词汇表（可只取一组）。不启动 Photoshop，也不需要文档。常驻提示词里只保留一句"需要时去查它"，模型照样能学到全部能力。
+
+### `photoshop_generate` —— 日日新出图回填（生成式填充）
+
+本机 Photoshop 23.5 没有生成式填充，这个工具用**商汤日日新（SenseNova）**补上：把当前图层 / 选区 / 整幅导出成参考图，调 `images/edits`（有参考图）或 `images/generations`（纯文生图），再把结果**精确放回原区域**，成为智能对象。
+
+| 参数 | 说明 |
+| --- | --- |
+| `prompt` | 必填。想把它变成什么——写清楚主体、光线、什么必须不变 |
+| `source` | `layer`（默认，只取当前层自己的像素）· `selection` · `document` · `none`（纯文生图） |
+| `style` | 内置 58 款风格之一的 id 或名字（用 `photoshop_prompt action:"styles"` 搜） |
+| `size` | `auto`（默认，按选区自动凑合法尺寸）· `2K` · `4K` · `宽x高`（32 的倍数，512–4096） |
+| `feather` | 回填层边缘内缩并羽化 N px，接缝就化了；整幅替换时保持 0 |
+| `match_texture` | 默认开：0.5px 柔化 + 1.5% 噪点，变成可关的智能滤镜，让 AI 图不那么「锐」 |
+| `variants` | 1–3 张，**每张都是真金白银**，默认 1 |
+| `above` | 插到哪个图层上方，默认就是取参考图的那一层 |
+
+细节：`size: auto` 会在 API 合法尺寸里找**比例最接近选区**的那个（446×684 → 960×1472，944×1680 → 1888×3360），避免「2K 缩小一半」的二次锐化；生成图没有 alpha；文字多/要求逐像素保留的稿子，只把结果当草稿。
+
+### `photoshop_prompt` —— 提示词三件套
+
+不碰 Photoshop 也能用：`reverse` 让视觉模型读图（文件，或当前文档）写出五段式中文提示词；`expand` 把一句话扩成成稿提示词；`styles` 搜 58 款风格（电商主图 18 / 海报 4 / 图片编辑 36）；`presets` 列 6 条常用指令。
 
 ### `photoshop_run_jsx`
 

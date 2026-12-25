@@ -13,7 +13,7 @@ Let an agent inside DeepSeek Harness **drive your own Adobe Photoshop**: batch s
 
 | | |
 | --- | --- |
-| **What it is** | A resident DSH plugin that gives an agent seven tools for driving **your own** Adobe Photoshop |
+| **What it is** | A resident DSH plugin that gives an agent nine tools for driving **your own** Adobe Photoshop |
 | **What changes once installed** | You can say "cut the people out of this batch" and the agent does it *inside Photoshop* — it does not hand you a script to run |
 | **Why not something else** | It uses Photoshop's own Select Subject, which is markedly better on people, products and illustration than any open-source matting model |
 | **What it costs you** | Windows and a local Photoshop. No network, no upload, no third-party dependencies |
@@ -135,7 +135,7 @@ This plugin drives your real Photoshop, so the boundary is spelled out here.
 
 **What it never does**
 
-- **No network.** No telemetry, no account, nothing uploaded — all the work happens
+- **No network for the core tools.** Cutouts, batch work and layer operations all happen in your local Photoshop. Only `photoshop_generate` / `photoshop_prompt` talk to `token.sensenova.cn`, with your own key (below).
   inside your local Photoshop.
 - **No writes to your input files.** Every document is closed without saving; output
   goes only to the directory you name.
@@ -158,7 +158,7 @@ playing a recorded Action (it can raise a dialog that no script can dismiss).
 `photoshop_status` lists them for you.
 
 
-## The seven tools
+## The nine tools
 
 ### `photoshop_status`
 
@@ -281,6 +281,22 @@ all of it.
 Return the operation vocabulary on demand, optionally one group at a time. Needs
 no running Photoshop and no document, which is what lets the standing prompt stay
 small while the model can still learn every operation.
+
+### `photoshop_generate` — generative fill through SenseNova (日日新)
+
+This Photoshop 23.5 has no Generative Fill; this tool supplies one. It exports the current layer / selection / canvas as a reference image, calls SenseNova (`images/edits` with a reference, `images/generations` without), and places the answer **exactly over the region it came from** as a smart object.
+
+- `prompt` (required), `source`: `layer` (default) · `selection` · `document` · `none`
+- `style`: one of the 58 built-in styles (search with `photoshop_prompt action:"styles"`)
+- `size`: `auto` (default — snapped to the closest legal size for the region) · `2K` · `4K` · `WxH`
+- `feather` (blend a partial edit), `match_texture` (0.5px blur + 1.5% noise as a smart filter, default on)
+- `variants` 1–3 — each one is a charge — `above`, and extra `reference`/`references`
+
+The output is RGB (no alpha), the model redraws the whole region, and small text is not preserved pixel for pixel.
+
+### `photoshop_prompt` — prompt work
+
+`reverse` (the vision model reads an image and writes the five-section prompt), `expand` (one line → production prompt), `styles` (search the 58 style prompts), `presets` (the six instruction chips). Costs a cheap text call, not an image.
 
 ### `photoshop_run_jsx`
 

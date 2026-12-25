@@ -1,5 +1,60 @@
 # Changelog
 
+## 1.7.0
+
+**The SenseNova (日日新) edition.** Photoshop's own Generative Fill and Neural
+Filters do not exist on the installation this plugin targets (23.5.0), so the AI
+side now comes from the SenseNova open platform — the same models and prompt
+craft as ps-sensenova-bridge v0.15.0, rebuilt as agent-facing tools.
+
+New tools:
+
+- **`photoshop_generate`** — the generative fill this Photoshop does not have.
+  Exports the current layer (or selection, or canvas) as a reference image,
+  calls SenseNova (`images/edits` with a reference, `images/generations`
+  without), then places the answer exactly over the region it came from as a
+  smart object. `size: auto` snaps the region to the closest legal API size
+  (32-multiples, 512–4096, ratio ≤3:1, at most 6× the area). Options:
+  `feather`, `match_texture` (0.5px blur + 1.5% noise, a smart filter),
+  `stretch`, `above`, `variants` (1–3), `style`, extra `reference(s)`.
+- **`photoshop_prompt`** — the text half: `reverse` reads an image (a file, or
+  the open document through the vision model) and writes the five-section
+  prompt; `expand` turns a one-line request into a production prompt; `styles`
+  searches the **58 built-in styles** (电商主图 18 / 海报 4 / 图片编辑 36, with
+  Chinese and English prompts); `presets` lists the six instruction chips.
+
+New operations (group `ai`):
+
+- **`export_region`** — write a layer / selection / document region to PNG or
+  JPEG and a sidecar JSON with its document coordinates.
+- **`place_at`** — place an image as a smart object exactly into a rectangle,
+  with optional edge feathering, texture matching and insertion above a named
+  layer inside its group.
+- **`select_object`** — Photoshop's Object Selection (box hint) with an
+  auto-cutout fallback. Verified on 23.5.0: the returned selection hugged the
+  subject's bounds exactly.
+
+New modules: `lib/sensenova.js` (zero-dependency https client, proxy tunnel,
+retry, key resolution), `lib/prompts.js` (prompt system texts + size solver),
+`lib/styles.js` (the style library, from the SenseNova-Skills catalogue).
+
+`photoshop_status` now reports the SenseNova surface: models, base URL, and
+whether an API key is present.
+
+**Key resolution**: the explicit `api_key` argument, then `SENSENOVA_API_KEY`,
+then `~/.dsh/.credentials.yaml`. No key is stored by the plugin.
+
+**Costs and limits, stated on the tool itself**: every image is a charge on the
+platform (20–60 s), so `variants` defaults to 1 and there is no batch
+generation; the model redraws the whole region and will not keep small text
+bit-perfect; output is RGB, no alpha.
+
+**Not in this release**: automatic alignment of the generated image
+(`estimateAlign` from the CEP bridge was canvas-based and is not ported — a
+feathered selection edit can show a rim where the model rescaled content by
+1–2%; try `feather: 0` first), and the layer-decomposition tool (the planner
+prompt and `parseLayerPlan` are in `lib/prompts.js`, the tool is next).
+
 ## 1.6.1
 
 Three defects found by running the plugin for real against real material, rather

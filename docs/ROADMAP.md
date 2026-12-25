@@ -244,7 +244,7 @@ Two robustness changes came out of it:
   click and the plugin's channel is blocked by the very thing it would use to
   clear it.
 
-### Phase 4 — AI and cloud: answered, not shipped
+### Phase 4 — AI and cloud: local AI answered (no), cloud shipped in 1.7.0
 
 The AI and cloud features were investigated and the answer for this installation
 is no: `generativeFill`, `neuralFilters`, `cameraRawFilter` and `selectFocusArea`
@@ -256,6 +256,21 @@ unavailable, with the note that it is a finding from this installation and that
 
 That is the honest version of "covering the AI capabilities": the agent knows
 before it promises the user something whether this machine can do it.
+
+**1.7.0 adds the cloud half.** Local generative fill does not exist here, so
+`photoshop_generate` borrows one: SenseNova (日日新) `sensenova-u1.6-lite`, the
+same model and prompt craft as ps-sensenova-bridge v0.15.0, driven by the agent
+instead of a CEP panel. The pieces that shipped: `export_region` / `place_at`
+(the Photoshop IO halves), `photoshop_generate` (export → API → place as smart object),
+`photoshop_prompt` (reverse / expand / 58 styles / 6 presets), and
+`select_object` (Object Selection with an auto-cutout fallback).
+
+Still open, in order: **auto-align** the generated image to the reference
+(`estimateAlign` in the bridge: grayscale correlation + RANSAC; it was
+canvas-based and needs a pure-Node PNG reader in this plugin), then the
+**layer decomposition tool** (`photoshop_relayer`): a vision model writes the
+`LAYER_PLAN_SYSTEM` plan, PS-native text layers and object selection handle the
+parts that can be exact, and `images/edits` reconstructs the rest.
 
 ### Phase 5 — quality and ergonomics — partly shipped
 
