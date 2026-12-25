@@ -16,7 +16,7 @@ Let an agent inside DeepSeek Harness **drive your own Adobe Photoshop**: batch s
 | **What it is** | A resident DSH plugin that gives an agent ten tools for driving **your own** Adobe Photoshop |
 | **What changes once installed** | You can say "cut the people out of this batch" and the agent does it *inside Photoshop* — it does not hand you a script to run |
 | **Why not something else** | It uses Photoshop's own Select Subject, which is markedly better on people, products and illustration than any open-source matting model |
-| **What it costs you** | Windows and a local Photoshop. No network, no upload, no third-party dependencies |
+| **What it costs you** | Windows and a local Photoshop. Core cutouts and batch work run locally with no third-party dependencies; only SenseNova generation / prompts / relayer use the network with your own key |
 
 ## The problem it solves
 
@@ -94,7 +94,7 @@ Not available on this installation, established by running them:
 ## Install
 
 ```bash
-dsh plugin --profile web add github:better-rain/dsh-plugin-photoshop
+dsh plugin --profile web add github:newxhy/dsh-plugin-photoshop
 ```
 
 One command, no build step — the repository already contains the loadable `lib/`.
@@ -113,7 +113,7 @@ Restart `dsh web` afterwards. The plugin is resident: every later session has th
 Any profile works, not just `web` (`web` is the one verified here):
 
 ```bash
-dsh plugin --profile tui add github:better-rain/dsh-plugin-photoshop
+dsh plugin --profile tui add github:newxhy/dsh-plugin-photoshop
 ```
 
 Remove it with:
@@ -135,8 +135,7 @@ This plugin drives your real Photoshop, so the boundary is spelled out here.
 
 **What it never does**
 
-- **No network for the core tools.** Cutouts, batch work and layer operations all happen in your local Photoshop. Only `photoshop_generate` / `photoshop_prompt` talk to `token.sensenova.cn`, with your own key (below).
-  inside your local Photoshop.
+- **No network for the core tools.** Cutouts, batch work and layer operations all happen in your local Photoshop. Only `photoshop_generate` / `photoshop_prompt` / `photoshop_relayer` talk to `token.sensenova.cn`, with your own key (below).
 - **No writes to your input files.** Every document is closed without saving; output
   goes only to the directory you name.
 - **No closing of documents you opened.** It closes only the ones it opened itself.
@@ -244,12 +243,12 @@ setup and resizing, layer creation / naming / ordering / grouping, masks,
 opacity, blend modes, layer styles, tonal and colour adjustments, filters, text,
 fills, selections, history and metadata.
 
-**93 operations** in nine groups:
+**98 operations** in ten groups:
 
 | Group | Count | Covers |
 | --- | --- | --- |
 | `document` | 16 | open, new, close, save as, resize, canvas, crop, rotate, flip, trim, flatten, merge, duplicate, mode, profile, export layers |
-| `layer` | 23 | create, delete, duplicate, rename, move, group, ungroup, opacity, fill opacity, blend mode, visibility, lock, unlock background, rasterize, smart object, merge down, masks (add / delete / apply / invert / refine), clipping mask, layer styles |
+| `layer` | 24 | create, delete, duplicate, rename, move, group, ungroup, opacity, fill opacity, blend mode, visibility, lock, unlock background, rasterize, smart object, merge down, masks (add / delete / apply / invert / refine), clipping mask, layer styles, place image |
 | `adjust` | 12 | levels, brightness/contrast, hue/saturation, vibrance, black & white, desaturate, invert, threshold, posterize, equalize, auto levels, auto contrast |
 | `filter` | 20 | gaussian / motion / radial / smart blur, unsharp mask, sharpen ×3, add noise, dust & scratches, median, despeckle, high pass, maximum, minimum, offset, custom filter, pinch, spherize, twirl |
 | `select` | 14 | all, none, invert, clear, subject, sky, remove background, expand, contract, feather, smooth, border, save/load channel |
@@ -257,6 +256,7 @@ fills, selections, history and metadata.
 | `action` | 1 | list the Actions panel (playing is deliberately not offered — see the roadmap) |
 | `history` | 2 | step backward, step forward |
 | `metadata` | 1 | set document metadata |
+| `ai` | 4 | `export_region` export a region + sidecar, `place_at` fit an image back as a smart object, `select_object` Object Selection / auto-cutout, `add_text_in_box` a real type layer fitted to a box (bold / italic / align) |
 
 Two properties make it dependable:
 
@@ -366,7 +366,7 @@ The cutout recipe itself was established empirically: Select Subject is the `aut
 ## Development
 
 ```bash
-git clone https://github.com/Better-Rain/dsh-plugin-photoshop.git
+git clone https://github.com/newxhy/dsh-plugin-photoshop.git
 cd dsh-plugin-photoshop
 node test/e2e.mjs                 # runs the full verification against your Photoshop
 node test/probe-capabilities.mjs  # reflects the real API surface of this installation

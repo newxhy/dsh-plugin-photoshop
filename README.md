@@ -16,7 +16,7 @@
 | **它是什么** | 一个常驻的 DSH 插件，给 AI 装上 10 个工具，用来驱动**你本机的** Adobe Photoshop |
 | **装完会怎样** | 你可以说「把这批图抠出人物」「把每个图层导出成单独文件」，AI 直接在 Photoshop 里做完，不是给你一段代码 |
 | **和别的方案比** | 用的是 Photoshop 自己的「选择主体」——在人物、产品、插画上明显强于开源抠图模型 |
-| **代价** | 需要 Windows + 本机装好的 Photoshop。不联网，不上传，零第三方依赖 |
+| **代价** | 需要 Windows + 本机装好的 Photoshop。核心抠图 / 批处理在本机跑、零第三方依赖；日日新出图 / 提示词 / 拆层才联网（用你自己的 Key） |
 
 ## 它解决什么问题
 
@@ -94,7 +94,7 @@ Not available on this installation, established by running them:
 ## 安装
 
 ```bash
-dsh plugin --profile web add github:better-rain/dsh-plugin-photoshop
+dsh plugin --profile web add github:newxhy/dsh-plugin-photoshop
 ```
 
 一条命令，无需构建——仓库里已包含可直接加载的 `lib/`。
@@ -112,7 +112,7 @@ dsh plugin --profile web add dsh-plugin-photoshop
 换个 profile 就换名字（`web` 是已验证的）：
 
 ```bash
-dsh plugin --profile tui add github:better-rain/dsh-plugin-photoshop
+dsh plugin --profile tui add github:newxhy/dsh-plugin-photoshop
 ```
 
 卸载：
@@ -133,7 +133,7 @@ dsh plugin --profile web remove dsh-plugin-photoshop
 
 **它不会做什么**
 
-- **基础功能不联网。** 抠图、批处理、图层操作全部在本机 Photoshop 里完成；只有 `photoshop_generate` / `photoshop_prompt` 会连 `token.sensenova.cn`（用你自己的 Key，见下）
+- **基础功能不联网。** 抠图、批处理、图层操作全部在本机 Photoshop 里完成；只有 `photoshop_generate` / `photoshop_prompt` / `photoshop_relayer` 会连 `token.sensenova.cn`（用你自己的 Key，见下）
 - **不改你的输入文件。** 每个文档都以「不保存」关闭，输出只写到你指定的目录
 - **不关闭你自己打开的文档。** 它只关闭自己打开的那些
 - **不改你的 Photoshop 偏好。** 脚本执行期间临时抑制弹窗（弹窗会卡死自动化），结束后立即恢复原值
@@ -230,12 +230,12 @@ dsh plugin --profile web remove dsh-plugin-photoshop
 
 把一串**具名操作**按顺序作用于已打开的文档。这是插件的通用手：文档设置与缩放、图层的新建/命名/排序/编组、蒙版、不透明度、混合模式、图层样式、色调与色彩调整、滤镜、文字、填充、选区、历史、元数据。
 
-**当前共 93 个操作**，分九组：
+**当前共 98 个操作**，分十组：
 
 | 组 | 数量 | 覆盖 |
 | --- | --- | --- |
 | `document` | 16 | 打开/新建/关闭/另存、缩放、画布、裁剪、旋转、翻转、裁边、拼合、合并、复制、色彩模式、配置文件、导出图层 |
-| `layer` | 23 | 新建/删除/复制/重命名/移动/编组/解组、不透明度、填充不透明度、混合模式、可见性、锁定、解锁背景、栅格化、智能对象、向下合并、蒙版增删应用反相**与边缘柔化**、剪贴蒙版、图层样式 |
+| `layer` | 24 | 新建/删除/复制/重命名/移动/编组/解组、不透明度、填充不透明度、混合模式、可见性、锁定、解锁背景、栅格化、智能对象、向下合并、蒙版增删应用反相**与边缘柔化**、剪贴蒙版、图层样式、放置图片 |
 | `adjust` | 12 | 色阶、亮度对比度、色相饱和度、自然饱和度、黑白、去色、反相、阈值、色调分离、色调均化、自动色阶、自动对比度 |
 | `filter` | 20 | 高斯/动感/径向/特殊模糊、USM 锐化、锐化×3、添加杂色、蒙尘划痕、中间值、去斑、高反差保留、最大值、最小值、位移、自定义滤镜、挤压、球面化、旋转扭曲 |
 | `select` | 14 | 全选/取消/反选/清除、选择主体、选择天空、移除背景、扩展、收缩、羽化、平滑、边界、存储/载入选区 |
@@ -243,6 +243,7 @@ dsh plugin --profile web remove dsh-plugin-photoshop
 | `action` | 1 | 列出动作面板（**播放被刻意移除**，原因见路线图） |
 | `history` | 2 | 后退一步、前进一步 |
 | `metadata` | 1 | 写入文档元数据 |
+| `ai` | 4 | `export_region` 导出区域 + sidecar、`place_at` 按矩形放回为智能对象、`select_object` 对象选择 / 自动抠图、`add_text_in_box` 按框校准真文字层（粗体 / 斜体 / 对齐） |
 
 两个让它可靠的设计：
 
@@ -289,7 +290,6 @@ dsh plugin --profile web remove dsh-plugin-photoshop
 
 **仍是实验性草稿**：实测修复后百事海报的瓶身 `497,343–831,1399`、Logo `56,38–317,123`、图标栏 `68,1466–361,1562` 都能抠到，但规划框偏小时仍会被交集截断；文字只能近似（Arial / 雅黑替代原字体）。适合当「初稿 + 人工/AI 再修」，不是成品级拆层。
 
-### `photoshop_run_jsx`
 ### `photoshop_run_jsx`
 
 逃生舱：在 Photoshop 里执行任意 ExtendScript 并返回结果。
@@ -357,7 +357,7 @@ Photoshop 的 AI 在这张图里没找到主体。换 `mode: "remove-background"
 ## 开发
 
 ```bash
-git clone https://github.com/Better-Rain/dsh-plugin-photoshop.git
+git clone https://github.com/newxhy/dsh-plugin-photoshop.git
 cd dsh-plugin-photoshop
 node test/e2e.mjs                 # 会对真实 Photoshop 跑一次完整验证
 node test/probe-capabilities.mjs  # 反射枚举本机 PS 的真实 API 表面
