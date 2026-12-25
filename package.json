@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-photoshop",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "DeepSeek Harness plugin: drive your local Adobe Photoshop from the agent — batch subject cutouts (Select Subject / Remove Background) to transparent PNGs, named operations, a raw ExtendScript escape hatch, and generative fill through the SenseNova (日日新) image model. · 让 AI 直接驱动本机 Photoshop 批量抠图、操作图层，并能用日日新出图回填。",
   "type": "module",
   "main": "lib/index.js",

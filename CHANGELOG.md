@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.9.0
+
+Two new levels of fidelity for `photoshop_relayer`, plus the reason the v1.8
+object cutouts were partial.
+
+- **`photoshop_relayer mode: "rebuild"`** — the bridge's "AI restructure" route.
+  `REBUILD_SYSTEM` / `parseRebuildPlan` list only the later-added overlays
+  (product, logo, copy, decorations; the scene is forced first);
+  `buildRemovePrompt` drives one `images/edits` call that repaints the scene
+  without them (verified on the Pepsi poster: bottle, script logo, slogan,
+  icons and captions gone; giant 3D letters and reflections kept). The result
+  is placed as a bottom smart object, the overlays are extracted from the
+  original pixels above it (text from the plan's wording/style — no OCR pass),
+  everything is stacked in plan order in the group, and the original flat layer
+  is hidden. Costs one image generation (~26 s).
+- **splitAdapter fixes** — Object Selection reads the ACTIVE layer; creating
+  text first (v1.8) switched it to the text layer, which is why the bottle
+  became its label and the logo a contour. Objects are now extracted before
+  text, `select_object` takes `target` (the relayer passes the flat source
+  every time), and a failed box is retried at ×1.15 and ×1.3. Pepsi poster:
+  bottle bounds 497,343–831,1399 (was 543,548–820,884), logo 56,38–317,123,
+  icon bar 68,1466–361,1562, all via objectSelection.
+- **Text fidelity** — `add_text_in_box` accepts `italic` (Arial italic faces
+  are probed from `app.fonts`; CJK without an italic face falls back to
+  `fauxItalic`), picks the nearest available face for the script
+  (MicrosoftYaHei / Noto Sans SC / AdobeHeiti / Arial), honours `align`
+  (Justification + ink placement left/centre/right) and defaults `valign` to
+  middle so a wide, short box no longer pins the type to its bottom edge.
+  `TEXT_BOX_SYSTEM` / `parseTextBox` now report `italic`, and both relayer
+  modes pass italic + align through.
+- **Pixel-mode background fix** — `hide_source` used to hide the very layer
+  that was the background, leaving white. A full-canvas `B · 背景（原图）` copy
+  is now the bottom layer of the group before the source is hidden, and the
+  group is moved in plan order (bottom → top) so stacking is preserved.
+- `select_object` records the winning mode and pixel count as a note;
+  `add_text_in_box` records the chosen font, style and size.
+
 ## 1.8.0
 
 - **Auto-align** — `photoshop_generate` now estimates how far the model

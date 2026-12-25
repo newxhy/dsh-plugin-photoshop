@@ -300,9 +300,12 @@ The output is RGB (no alpha), the model redraws the whole region, and small text
 
 ### `photoshop_relayer` — split a flat image into layers (experimental)
 
-A vision model plans 3-8 layers; text becomes real editable type (OCR wording, colour and weight, size fitted to the box), objects are cut with Object Selection and a mask, the background is kept, and everything lands in a group. `hide_source` hides the original flat layer.
+Two routes:
 
-**Experimental**: on the Pepsi poster, 3 text layers and 2 object layers were created, but Object Selection only cut part of the bottle and the logo, and the text fit is approximate. Treat it as a draft to inspect and fix.
+- **`mode: "pixel"` (default, no generation)** — a vision model plans 3-8 layers; text becomes real editable type (OCR wording, colour, weight, italic and alignment; size fitted to the box), objects are cut with Object Selection and a mask, a full-canvas `B · 背景（原图）` copy is the bottom of the group and the original flat layer is hidden (`hide_source`). Every selection names the flat source as the active layer (Object Selection reads the active layer only) and retries a failed box at ×1.15 / ×1.3.
+- **`mode: "rebuild"` (one image generation)** — the planner lists only the later-added overlays; `images/edits` repaints the scene without them via `buildRemovePrompt`; that scene is the bottom smart object, the overlays are cut from the original pixels on top, and text is built straight from the plan's wording/style. On the Pepsi poster the bottle, script logo, slogan, icons and captions were removed and the giant 3D letters and reflections kept.
+
+**Experimental**: after the active-layer fix the Pepsi poster cuts the whole bottle (`497,343–831,1399`), logo (`56,38–317,123`) and icon bar (`68,1466–361,1562`), but a planner box that is too tight still clips the intersection; text is only an approximation (Arial / YaHei replace the original face). Treat it as a draft to inspect and fix.
 
 ### `photoshop_run_jsx`
 
