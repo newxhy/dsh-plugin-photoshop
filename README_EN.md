@@ -13,7 +13,7 @@ Let an agent inside DeepSeek Harness **drive your own Adobe Photoshop**: batch s
 
 | | |
 | --- | --- |
-| **What it is** | A resident DSH plugin that gives an agent nine tools for driving **your own** Adobe Photoshop |
+| **What it is** | A resident DSH plugin that gives an agent ten tools for driving **your own** Adobe Photoshop |
 | **What changes once installed** | You can say "cut the people out of this batch" and the agent does it *inside Photoshop* — it does not hand you a script to run |
 | **Why not something else** | It uses Photoshop's own Select Subject, which is markedly better on people, products and illustration than any open-source matting model |
 | **What it costs you** | Windows and a local Photoshop. No network, no upload, no third-party dependencies |
@@ -158,7 +158,7 @@ playing a recorded Action (it can raise a dialog that no script can dismiss).
 `photoshop_status` lists them for you.
 
 
-## The nine tools
+## The ten tools
 
 ### `photoshop_status`
 
@@ -297,6 +297,12 @@ The output is RGB (no alpha), the model redraws the whole region, and small text
 ### `photoshop_prompt` — prompt work
 
 `reverse` (the vision model reads an image and writes the five-section prompt), `expand` (one line → production prompt), `styles` (search the 58 style prompts), `presets` (the six instruction chips). Costs a cheap text call, not an image.
+
+### `photoshop_relayer` — split a flat image into layers (experimental)
+
+A vision model plans 3-8 layers; text becomes real editable type (OCR wording, colour and weight, size fitted to the box), objects are cut with Object Selection and a mask, the background is kept, and everything lands in a group. `hide_source` hides the original flat layer.
+
+**Experimental**: on the Pepsi poster, 3 text layers and 2 object layers were created, but Object Selection only cut part of the bottle and the logo, and the text fit is approximate. Treat it as a draft to inspect and fix.
 
 ### `photoshop_run_jsx`
 

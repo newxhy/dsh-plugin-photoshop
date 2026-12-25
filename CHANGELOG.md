@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.8.0
+
+- **Auto-align** — `photoshop_generate` now estimates how far the model
+  rescaled or shifted the content and places the image into the corrected
+  rectangle (`lib/align.js`, on by default as `align: true`).
+  How: both images are downsampled to ~223px of grayscale, bright-textured
+  24px patches are matched by normalised cross-correlation, and a RANSAC +
+  three-round least-squares fit recovers `generated = s * reference + (tx, ty)`.
+  The placement rectangle becomes `x - tx/s, y - ty/s, w/s, h/s`. Verified on a
+  synthetic 1.02x / (-3, 2) drift (recovered 1.0207, -3.22, 1.96 in 90ms) and on
+  a real selection edit (`s=1.0259 tx=0.8 ty=-2.4`). Zero dependencies: the
+  PNG pixels are read by the new `readPngPixels` in `lib/png.js`
+  (`test/align-check.mjs`).
+- **`photoshop_relayer`** — split a flat image into editable layers. A vision
+  model writes the plan (`LAYER_PLAN_SYSTEM`, 3-8 layers with boxes and kinds);
+  text becomes a real editable type layer (OCR gives wording, colour and
+  weight; the size is fitted to the box over three measurement passes), objects
+  are cut with Photoshop Object Selection and a mask, the background is kept
+  as the original, and everything lands in a group. `hide_source` (default
+  true) hides the original flat layer. **Experimental**: in the Pepsi poster
+  test the plan was sensible, three text layers and two object layers were
+  created, but Object Selection only cut part of the bottle and the logo, and
+  the text fit is approximate. It is a starting point for a human/agent to
+  inspect and fix, not a finished decomposition.
+- New operations: `export_region` gained `mode: "rect"` (an explicit rectangle),
+  and `add_text_in_box` creates and fits a text layer to a rectangle.
+  `lib/prompts.js` gained `TEXT_BOX_SYSTEM` / `parseTextBox`.
+
+Costs: the relayer spends one planning vision call plus one small vision call
+per text box — no image generation.
+
 ## 1.7.0
 
 **The SenseNova (日日新) edition.** Photoshop's own Generative Fill and Neural

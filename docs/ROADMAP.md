@@ -265,12 +265,19 @@ instead of a CEP panel. The pieces that shipped: `export_region` / `place_at`
 `photoshop_prompt` (reverse / expand / 58 styles / 6 presets), and
 `select_object` (Object Selection with an auto-cutout fallback).
 
-Still open, in order: **auto-align** the generated image to the reference
-(`estimateAlign` in the bridge: grayscale correlation + RANSAC; it was
-canvas-based and needs a pure-Node PNG reader in this plugin), then the
-**layer decomposition tool** (`photoshop_relayer`): a vision model writes the
-`LAYER_PLAN_SYSTEM` plan, PS-native text layers and object selection handle the
-parts that can be exact, and `images/edits` reconstructs the rest.
+**1.8.0 shipped the next two.** Auto-align is `lib/align.js` (the bridge's
+grayscale patch correlation + RANSAC, ported to read PNG pixels without a
+canvas) and runs on every `photoshop_generate` unless `align: false`.
+`photoshop_relayer` turns a flat image into a layer plan, real text layers
+(OCR + three-pass box fitting), object cutouts (Object Selection + mask) and a
+group, hiding the original.
+
+What is still rough, in order: **background reconstruction** (an `images/edits`
+call that removes the other layers from the background, the bridge's
+"AI 重构拆层"), **object selection quality** (on the Pepsi poster it cut only
+part of the bottle; the bridge's splitAdapter also tried autoCutout and
+intersected with the plan box), and **text fidelity** (the box fit is
+approximate and the font is a generic Arial/YaHei, not the original face).
 
 ### Phase 5 — quality and ergonomics — partly shipped
 
